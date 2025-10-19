@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions - SMS Forwarder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav a, .nav button {
+            padding: 10px 20px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .nav a:hover, .nav a.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .nav .manual-entry-btn {
+            background: #ff9800;
+            color: white;
+        }
+
+        .nav .manual-entry-btn:hover {
+            background: #f57c00;
+        }
+
+        .nav .logout-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .nav .logout-btn:hover {
+            background: #da190b;
+        }
+
+        .record-controls {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .control-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .control-group button {
+            padding: 12px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .control-group button:hover {
+            background: #45a049;
+        }
+
+        .daily-summary {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .summary-item:nth-child(1) {
+            background: #e3f2fd;
+        }
+
+        .summary-item:nth-child(2) {
+            background: #e8f5e9;
+        }
+
+        .summary-item:nth-child(3) {
+            background: #f3e5f5;
+        }
+
+        .summary-item:nth-child(4) {
+            background: #fff3e0;
+        }
+
+        .summary-item h4 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .summary-item .amount {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .controls input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .controls button {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .controls button:hover {
+            background: #5568d3;
+        }
+
+        .auto-refresh-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: #ccc;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #4caf50;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        .last-update {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-verified {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-flagged {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-rejected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .status-pending {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-duplicate {
+            background: #f5f5f5;
+            color: #616161;
+        }
+
+        .amount {
+            color: #4caf50;
+            font-weight: 600;
+        }
+
+        .confidence {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #667eea;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .empty-state h2 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .pagination button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-actions button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .btn-primary {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .first-time-form {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 600px;
+            margin: 50px auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .first-time-form.show {
+            display: block;
+        }
+
+        .first-time-form h2 {
+            color: #667eea;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .first-time-form p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .record-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .daily-summary {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Webhook Modal styles */
+        .webhook-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .webhook-modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s;
+        }
+
+        .webhook-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .webhook-modal-header h2 {
+            color: #667eea;
+        }
+
+        .webhook-close-btn {
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .webhook-close-btn:hover {
+            color: #333;
+        }
+
+        .webhook-url-container {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .webhook-url {
+            word-break: break-all;
+            font-family: monospace;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .webhook-copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .webhook-copy-btn:hover {
+            background: #5568d3;
+        }
+
+        .webhook-instructions {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+
+        .webhook-instructions h4 {
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+
+        .webhook-instructions ol {
+            margin-left: 20px;
+            color: #78350f;
+        }
+
+        .webhook-instructions li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Transaction Dashboard</h1>
+            <p>Track all money you receive</p>
+        </div>
+
+        <div class="nav">
+            <a href="/messages.html">📱 SMS Messages</a>
+            <a href="/transactions.html" class="active">💰 Transactions</a>
+            <button onclick="showWebhookModal()" style="padding: 10px 20px; background: #f59e0b; color: white; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;">🔗 Webhook URL</button>
+            <button class="manual-entry-btn" onclick="openManualEntryModal(event)">🖊️ Add Manual Entry</button>
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        </div>
+
+        <div id="firstTimeForm" class="first-time-form">
+            <h2>🎉 Welcome!</h2>
+            <p>Let's create your first transaction record to get started.</p>
+            
+            <div class="form-group">
+                <label>💰 Starting Balance (৳)</label>
+                <input type="number" id="firstBalance" placeholder="Enter starting balance" min="0" step="0.01" required>
+            </div>
+            
+            <button class="btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem;" onclick="createFirstRecord()">
+                ✅ Create Record 1
+            </button>
+        </div>
+
+        <div id="mainDashboard" style="display: none;">
+            <div class="record-controls">
+                <div class="control-group">
+                    <label>📊 Record Details</label>
+                    <select id="recordSelect" onchange="loadSelectedRecord()">
+                        <option value="">Select a record...</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>➕ Add New Record</label>
+                    <button onclick="openNewRecordModal()">
+                        New Record
+                    </button>
+                </div>
+            </div>
+
+            <div id="dailySummary" class="daily-summary" style="display: none;">
+                <div class="summary-item">
+                    <h4>Starting Balance</h4>
+                    <div class="amount" id="summaryStarting">৳0.00</div>
+                </div>
+                <div class="summary-item">
+                    <h4>Total Transactions</h4>
+                    <div class="amount" id="summaryTransactions">0</div>
+                </div>
+                <div class="summary-item">
+                    <h4>Total Received</h4>
+                    <div class="amount" id="summaryReceived">৳0.00</div>
+                </div>
+                <div class="summary-item">
+                    <h4>Ending Balance</h4>
+                    <div class="amount" id="summaryEnding">৳0.00</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <input type="text" id="searchInput" placeholder="🔍 Search by TrxID, phone number, or amount..." oninput="displayTransactions(currentPage)">
+                <button onclick="loadSelectedRecord()">🔄 Refresh</button>
+                
+                <div class="auto-refresh-toggle">
+                    <div class="toggle-switch" id="autoRefreshToggle" onclick="toggleAutoRefresh()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                    <span>Auto-Refresh</span>
+                    <span class="last-update" id="lastUpdate">5s</span>
+                </div>
+                
+                <span class="last-update">Last updated: <span id="lastUpdateTime">-</span></span>
+            </div>
+
+            <div id="error"></div>
+            <div id="loading" class="loading" style="display: none;">Loading transactions...</div>
+
+            <div id="tableContainer" class="card" style="display: none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Date & Time</th>
+                            <th>Amount</th>
+                            <th>From</th>
+                            <th>Balance</th>
+                            <th>Trx ID</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTable">
+                    </tbody>
+                </table>
+
+                <div class="pagination">
+                    <button id="prevBtn" onclick="previousPage()">← Previous</button>
+                    <button id="nextBtn" onclick="nextPage()">Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="newRecordModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">Create New Record</div>
+                
+                <div class="form-group">
+                    <label>💰 Starting Balance (৳)</label>
+                    <input type="number" id="modalBalance" placeholder="Enter starting balance" min="0" step="0.01" required>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn-secondary" onclick="closeNewRecordModal()">Cancel</button>
+                    <button class="btn-primary" onclick="createNewRecord()">Create Record</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="manualEntryModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">🖊️ Add Manual Transaction</div>
+                
+                <div class="form-group">
+                    <label>📊 Record Number</label>
+                    <select id="manualRecordSelect" required>
+                        <option value="">Select a record...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>💰 Amount Received (৳)</label>
+                    <input type="number" id="manualAmount" placeholder="Enter amount" min="0" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label>📱 Phone Number</label>
+                    <input type="text" id="manualPhone" placeholder="e.g., 01712345678" pattern="[0-9]{11}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>💵 Balance After Transaction (৳)</label>
+                    <input type="number" id="manualBalance" placeholder="Enter final balance" min="0" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label>🔖 Transaction ID</label>
+                    <input type="text" id="manualTrxID" placeholder="e.g., ABCD1234" required>
+                </div>
+
+                <div class="form-group">
+                    <label>📅 Date & Time</label>
+                    <input type="datetime-local" id="manualDateTime" required>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn-secondary" onclick="closeManualEntryModal()">Cancel</button>
+                    <button class="btn-primary" onclick="submitManualEntry()">Add Transaction</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allTransactions = [];
+        let allRecords = [];
+        let currentPage = 0;
+        let currentRecordNumber = null;
+        let autoRefreshInterval = null;
+        let isAutoRefreshEnabled = false;
+        const limit = 50;
+        const REFRESH_INTERVAL_MS = 5000;
+
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/check', {
+                    credentials: 'include'
+                });
+                if (!response.ok) {
+                    window.location.href = '/login.html';
+                    return false;
+                }
+                return true;
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/login.html';
+                return false;
+            }
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                window.location.href = '/';
+            } catch (error) {
+                console.error('Logout failed:', error);
+                window.location.href = '/';
+            }
+        }
+
+        async function initialize() {
+            try {
+                const response = await fetch('/api/records', {
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = '/login.html';
+                        return;
+                    }
+                    throw new Error('Failed to fetch records');
+                }
+
+                const data = await response.json();
+                
+                if (data.success && data.records && data.records.length > 0) {
+                    allRecords = data.records;
+                    showMainDashboard();
+                    populateRecordSelect();
+                    
+                    const latestRecord = allRecords[0];
+                    currentRecordNumber = latestRecord.record_number;
+                    document.getElementById('recordSelect').value = currentRecordNumber;
+                    await loadRecordTransactions(currentRecordNumber);
+                } else {
+                    showFirstTimeForm();
+                }
+            } catch (error) {
+                console.error('Error initializing:', error);
+                showFirstTimeForm();
+            }
+        }
+
+        function showFirstTimeForm() {
+            document.getElementById('firstTimeForm').classList.add('show');
+            document.getElementById('mainDashboard').style.display = 'none';
+        }
+
+        function showMainDashboard() {
+            document.getElementById('firstTimeForm').classList.remove('show');
+            document.getElementById('mainDashboard').style.display = 'block';
+        }
+
+        async function createFirstRecord() {
+            const balance = document.getElementById('firstBalance').value;
+
+            if (!balance) {
+                alert('Please enter starting balance');
+                return;
+            }
+
+            const today = getTodayBDT();
+
+            try {
+                const response = await fetch('/api/record', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        date: today,
+                        starting_balance: parseFloat(balance),
+                        notes: null
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`✅ Record 1 created successfully!`);
+                    await initialize();
+                } else {
+                    alert('Failed to create record: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error creating first record:', error);
+                alert('Error creating record');
+            }
+        }
+
+        function populateRecordSelect() {
+            const select = document.getElementById('recordSelect');
+            select.innerHTML = allRecords.map(record => 
+                `<option value="${record.record_number}">
+                    Record ${record.record_number} - ${record.date} (৳${record.starting_balance.toFixed(2)})
+                </option>`
+            ).join('');
+        }
+
+        function openNewRecordModal() {
+            document.getElementById('newRecordModal').classList.add('show');
+            document.getElementById('modalBalance').value = '';
+        }
+
+        function closeNewRecordModal() {
+            document.getElementById('newRecordModal').classList.remove('show');
+        }
+
+        async function createNewRecord() {
+            const balance = document.getElementById('modalBalance').value;
+
+            if (!balance) {
+                alert('Please enter starting balance');
+                return;
+            }
+
+            const today = getTodayBDT();
+
+            try {
+                const response = await fetch('/api/record', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        date: today,
+                        starting_balance: parseFloat(balance),
+                        notes: null
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`✅ Record ${data.data.record_number} created successfully!`);
+                    closeNewRecordModal();
+                    await initialize();
+                } else {
+                    alert('Failed to create record: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error creating record:', error);
+                alert('Error creating record');
+            }
+        }
+
+        function openManualEntryModal(event) {
+            event.preventDefault();
+            
+            const select = document.getElementById('manualRecordSelect');
+            select.innerHTML = '<option value="">Select a record...</option>' + 
+                allRecords.map(record => 
+                    `<option value="${record.record_number}">
+                        Record ${record.record_number} - ${record.date} (৳${record.starting_balance.toFixed(2)})
+                    </option>`
+                ).join('');
+            
+            if (currentRecordNumber) {
+                select.value = currentRecordNumber;
+            }
+            
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset() + 360);
+            document.getElementById('manualDateTime').value = now.toISOString().slice(0, 16);
+            
+            document.getElementById('manualEntryModal').classList.add('show');
+        }
+
+        function closeManualEntryModal() {
+            document.getElementById('manualEntryModal').classList.remove('show');
+            document.getElementById('manualRecordSelect').value = '';
+            document.getElementById('manualAmount').value = '';
+            document.getElementById('manualPhone').value = '';
+            document.getElementById('manualBalance').value = '';
+            document.getElementById('manualTrxID').value = '';
+            document.getElementById('manualDateTime').value = '';
+        }
+
+        async function submitManualEntry() {
+            const recordNumber = document.getElementById('manualRecordSelect').value;
+            const amount = document.getElementById('manualAmount').value;
+            const phone = document.getElementById('manualPhone').value;
+            const balance = document.getElementById('manualBalance').value;
+            const trxID = document.getElementById('manualTrxID').value;
+            const dateTime = document.getElementById('manualDateTime').value;
+
+            if (!recordNumber || !amount || !phone || !balance || !trxID || !dateTime) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            const dateISO = new Date(dateTime).toISOString();
+
+            try {
+                const response = await fetch('/api/transaction/manual', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        record_number: parseInt(recordNumber),
+                        amount: parseFloat(amount),
+                        phone: phone,
+                        balance: parseFloat(balance),
+                        trxID: trxID,
+                        date: dateISO
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`✅ Manual transaction added successfully! TrxID: ${trxID}`);
+                    closeManualEntryModal();
+                    await loadRecordTransactions(parseInt(recordNumber));
+                } else {
+                    alert('Failed to add transaction: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error adding manual transaction:', error);
+                alert('Error adding transaction');
+            }
+        }
+
+        async function loadSelectedRecord() {
+            const recordNumber = parseInt(document.getElementById('recordSelect').value);
+            if (recordNumber) {
+                currentRecordNumber = recordNumber;
+                await loadRecordTransactions(recordNumber);
+            }
+        }
+
+        async function loadRecordTransactions(recordNumber) {
+            const loading = document.getElementById('loading');
+            const tableContainer = document.getElementById('tableContainer');
+            const errorDiv = document.getElementById('error');
+            const dailySummary = document.getElementById('dailySummary');
+            
+            loading.style.display = 'block';
+            tableContainer.style.display = 'none';
+            errorDiv.innerHTML = '';
+
+            try {
+                const [transResponse, recordResponse] = await Promise.all([
+                    fetch(`/api/transactions/record/${recordNumber}`, { credentials: 'include' }),
+                    fetch(`/api/records/${recordNumber}`, { credentials: 'include' })
+                ]);
+
+                if (!transResponse.ok || !recordResponse.ok) {
+                    if (transResponse.status === 401 || recordResponse.status === 401) {
+                        window.location.href = '/login.html';
+                        return;
+                    }
+                    throw new Error('Failed to load record data');
+                }
+
+                const transData = await transResponse.json();
+                const recordData = await recordResponse.json();
+
+                if (transData.success && recordData.success) {
+                    allTransactions = transData.transactions;
+                    updateRecordSummary(recordData.record, allTransactions);
+                    displayTransactions(0);
+                    tableContainer.style.display = 'block';
+                    dailySummary.style.display = 'grid';
+                    updateLastUpdateTime();
+                } else {
+                    throw new Error('Failed to load record data');
+                }
+            } catch (error) {
+                errorDiv.innerHTML = `<div class="error">❌ Failed to load record: ${error.message}</div>`;
+                dailySummary.style.display = 'none';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function updateRecordSummary(record, transactions) {
+            const startingBalance = record.starting_balance || 0;
+            
+            const verifiedTransactions = transactions.filter(t => t.status === 'verified');
+            const manualEntries = verifiedTransactions.filter(t => t.manual_entry === 1);
+            const totalReceived = verifiedTransactions.reduce((sum, t) => sum + t.amount, 0);
+            
+            const lastVerified = verifiedTransactions[0];
+            const endingBalance = lastVerified ? lastVerified.balance : startingBalance;
+
+            document.getElementById('summaryStarting').textContent = `৳${startingBalance.toFixed(2)}`;
+            document.getElementById('summaryTransactions').textContent = `${verifiedTransactions.length}${manualEntries.length > 0 ? ` (${manualEntries.length} 🖊️)` : ''}`;
+            document.getElementById('summaryReceived').textContent = `৳${totalReceived.toFixed(2)}`;
+            document.getElementById('summaryEnding').textContent = `৳${endingBalance.toFixed(2)}`;
+        }
+
+        function displayTransactions(page) {
+            const tableBody = document.getElementById('transactionsTable');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filteredTransactions = allTransactions;
+            
+            if (searchTerm) {
+                filteredTransactions = filteredTransactions.filter(t => 
+                    t.trxID.toLowerCase().includes(searchTerm) ||
+                    t.phone.includes(searchTerm) ||
+                    t.amount.toString().includes(searchTerm)
+                );
+            }
+
+            const start = page * limit;
+            const end = start + limit;
+            const pageTransactions = filteredTransactions.slice(start, end);
+
+            if (pageTransactions.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <h2>📭 No Transactions Found</h2>
+                                <p>Transactions will appear here when bKash/nagad SMS are received</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tableBody.innerHTML = pageTransactions.map(t => {
+                const status = t.status || 'verified';
+                const confidence = t.confidence_score || 100;
+                
+                const isSubsequentConfirmed = t.validation_notes && t.validation_notes.includes('Confirmed by');
+                const isSmartRecovery = t.validation_notes && t.validation_notes.includes('Smart Recovery');
+                const isManualEntry = t.manual_entry === 1;
+                
+                let statusIcon = status === 'verified' ? '✅' : 
+                                  status === 'flagged' ? '⚠️' : 
+                                  status === 'pending' ? '🔄' : 
+                                  status === 'duplicate' ? '🔁' : '❌';
+                
+                if (isManualEntry) {
+                    statusIcon = '🖊️';
+                } else if (isSubsequentConfirmed) {
+                    statusIcon = '✨';
+                } else if (isSmartRecovery) {
+                    statusIcon = '🔄✅';
+                }
+                
+                const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+                const queueInfo = t.queue_status === 'pending_validation' ? ' (Queued)' : '';
+                const manualLabel = isManualEntry ? ' (Manual)' : '';
+                
+                return `
+                <tr>
+                    <td>
+                        <span class="status-badge status-${status}" title="Confidence: ${confidence.toFixed(1)}%">
+                            ${statusIcon} ${statusLabel}${queueInfo}${manualLabel}
+                        </span>
+                        ${t.validation_notes ? `<div class="confidence" title="${t.validation_notes}">⚡ ${confidence.toFixed(0)}%</div>` : ''}
+                    </td>
+                    <td>${formatDate(t.date)}</td>
+                    <td class="amount">+৳${t.amount.toFixed(2)}</td>
+                    <td>${t.phone}</td>
+                    <td>৳${t.balance.toFixed(2)}</td>
+                    <td><code>${t.trxID}</code></td>
+                </tr>
+                `;
+            }).join('');
+
+            document.getElementById('prevBtn').disabled = page === 0;
+            document.getElementById('nextBtn').disabled = end >= filteredTransactions.length;
+            currentPage = page;
+        }
+
+        function getTodayBDT() {
+            const formatter = new Intl.DateTimeFormat('en-CA', { 
+                timeZone: 'Asia/Dhaka',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+            return formatter.format(new Date());
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('en-BD', {
+                timeZone: 'Asia/Dhaka',
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function previousPage() {
+            if (currentPage > 0) {
+                displayTransactions(currentPage - 1);
+            }
+        }
+
+        function nextPage() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            let filteredTransactions = allTransactions;
+            
+            if (searchTerm) {
+                filteredTransactions = filteredTransactions.filter(t => 
+                    t.trxID.toLowerCase().includes(searchTerm) ||
+                    t.phone.includes(searchTerm) ||
+                    t.amount.toString().includes(searchTerm)
+                );
+            }
+
+            if ((currentPage + 1) * limit < filteredTransactions.length) {
+                displayTransactions(currentPage + 1);
+            }
+        }
+
+        function toggleAutoRefresh() {
+            isAutoRefreshEnabled = !isAutoRefreshEnabled;
+            const toggle = document.getElementById('autoRefreshToggle');
+            
+            if (isAutoRefreshEnabled) {
+                toggle.classList.add('active');
+                startAutoRefresh();
+            } else {
+                toggle.classList.remove('active');
+                stopAutoRefresh();
+            }
+        }
+
+        function startAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+            
+            autoRefreshInterval = setInterval(() => {
+                if (currentRecordNumber) {
+                    loadRecordTransactions(currentRecordNumber);
+                }
+            }, REFRESH_INTERVAL_MS);
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+
+        function updateLastUpdateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-BD', {
+                timeZone: 'Asia/Dhaka',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('lastUpdateTime').textContent = timeString;
+        }
+
+        async function showWebhookModal() {
+            try {
+                const response = await fetch('/api/auth/webhook-url', {
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    alert('Failed to get webhook URL');
+                    return;
+                }
+                
+                const data = await response.json();
+                document.getElementById('webhookUrlText').textContent = data.webhookUrl;
+                document.getElementById('webhookModal').style.display = 'block';
+            } catch (error) {
+                alert('Error fetching webhook URL: ' + error.message);
+            }
+        }
+
+        function closeWebhookModal() {
+            document.getElementById('webhookModal').style.display = 'none';
+        }
+
+        function copyWebhookUrl() {
+            const webhookUrl = document.getElementById('webhookUrlText').textContent;
+            navigator.clipboard.writeText(webhookUrl).then(() => {
+                const copyBtn = document.getElementById('webhookCopyBtn');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                alert('Failed to copy: ' + err);
+            });
+        }
+
+        window.onload = async () => {
+            const authenticated = await checkAuth();
+            if (authenticated) {
+                await initialize();
+            }
+        };
+
+        window.onbeforeunload = () => {
+            stopAutoRefresh();
+        };
+    </script>
+
+    <!-- Webhook URL Modal -->
+    <div id="webhookModal" class="webhook-modal" onclick="if(event.target === this) closeWebhookModal()">
+        <div class="webhook-modal-content">
+            <div class="webhook-modal-header">
+                <h2>🔗 Your Webhook URL</h2>
+                <span class="webhook-close-btn" onclick="closeWebhookModal()">&times;</span>
+            </div>
+            
+            <p>Use this URL in your SMS Forwarder app to send SMS to your account:</p>
+            
+            <div class="webhook-url-container">
+                <div class="webhook-url" id="webhookUrlText">Loading...</div>
+            </div>
+            
+            <button class="webhook-copy-btn" id="webhookCopyBtn" onclick="copyWebhookUrl()">📋 Copy to Clipboard</button>
+            
+            <div class="webhook-instructions">
+                <h4>📱 How to use:</h4>
+                <ol>
+                    <li>Open your SMS Forwarder app (e.g., SMS Forwarder, Tasker)</li>
+                    <li>Create a new rule for bKash "You have received" messages</li>
+                    <li>Set the webhook URL to the URL shown above</li>
+                    <li>Choose POST method</li>
+                    <li>Your SMS will now be automatically forwarded to your account!</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
